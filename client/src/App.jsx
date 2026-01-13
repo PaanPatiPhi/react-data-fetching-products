@@ -5,17 +5,26 @@ import { useState } from "react";
 
 function App() {
   const [product, setProduct] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(false);
   async function getData() {
-    let response = await axios.get(`http://localhost:4001/products`);
-    console.log(response);
+    try {
+      setLoading(true);
+      setError(false)
+      let response = await axios.get(`http://localhost:4001/products`)
+      console.log(response);
 
-    setProduct(response.data.data);
+    } catch (error) {
+      setError(true)
+    }
+    finally{
+      setLoading(false)
+    }
   }
-   
+
   async function deleteData(id) {
-  await axios.delete(`http://localhost:4001/products/${id}`)
-  getData();
-    
+    await axios.delete(`http://localhost:4001/products/${id}`);
+    getData();
   }
 
   useEffect(() => {
@@ -28,6 +37,8 @@ function App() {
         <h1 className="app-title">Products</h1>
       </div>
       <div className="product-list">
+        {loading && <p>loading...</p>}
+        {error && <p>Fetching error...</p>}
         {product.map((item) => (
           <div className="product" key={item.id}>
             <div className="product-preview">
@@ -39,7 +50,14 @@ function App() {
               <p>Product description: {item.desctiption}</p>
             </div>
 
-            <button className="delete-button" onClick={()=>{deleteData(item.id)}}>x</button>
+            <button
+              className="delete-button"
+              onClick={() => {
+                deleteData(item.id);
+              }}
+            >
+              x
+            </button>
           </div>
         ))}
       </div>
